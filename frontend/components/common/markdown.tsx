@@ -2,7 +2,7 @@
 
 import { Check, Copy } from "lucide-react";
 import { useRef, useState, type ComponentPropsWithoutRef } from "react";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { cn } from "@/lib/utils";
@@ -46,6 +46,74 @@ function CodeBlock({ children }: ComponentPropsWithoutRef<"pre">) {
   );
 }
 
+const PLUGINS = [remarkGfm];
+
+const COMPONENTS: Components = {
+  h1: ({ children }) => (
+    <h1 className="mt-5 mb-2 text-lg font-semibold tracking-tight first:mt-0">
+      {children}
+    </h1>
+  ),
+  h2: ({ children }) => (
+    <h2 className="mt-5 mb-2 text-base font-semibold tracking-tight first:mt-0">
+      {children}
+    </h2>
+  ),
+  h3: ({ children }) => (
+    <h3 className="mt-4 mb-1.5 text-sm font-semibold first:mt-0">
+      {children}
+    </h3>
+  ),
+  p: ({ children }) => <p className="my-2 first:mt-0 last:mb-0">{children}</p>,
+  a: ({ children, href }) => (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="text-primary underline-offset-2 hover:underline"
+    >
+      {children}
+    </a>
+  ),
+  ul: ({ children }) => (
+    <ul className="my-2 ml-5 list-disc space-y-1">{children}</ul>
+  ),
+  ol: ({ children }) => (
+    <ol className="my-2 ml-5 list-decimal space-y-1">{children}</ol>
+  ),
+  blockquote: ({ children }) => (
+    <blockquote className="border-primary/40 text-muted-foreground my-3 border-l-2 pl-3 italic">
+      {children}
+    </blockquote>
+  ),
+  hr: () => <hr className="my-4" />,
+  table: ({ children }) => (
+    <div className="my-3 overflow-x-auto rounded-lg border">
+      <table className="w-full text-xs">{children}</table>
+    </div>
+  ),
+  th: ({ children }) => (
+    <th className="bg-muted/50 border-b px-3 py-2 text-left font-medium">
+      {children}
+    </th>
+  ),
+  td: ({ children }) => (
+    <td className="border-b px-3 py-1.5 align-top">{children}</td>
+  ),
+  pre: (props) => <CodeBlock {...props} />,
+  code: ({ className: cls, children }) => {
+    const isBlock = /language-/.test(cls ?? "");
+    if (isBlock) {
+      return <code className={cls}>{children}</code>;
+    }
+    return (
+      <code className="bg-muted text-foreground rounded px-1.5 py-0.5 font-mono text-[0.85em]">
+        {children}
+      </code>
+    );
+  },
+};
+
 /**
  * Themed Markdown renderer with GitHub-flavoured markdown, copyable code blocks,
  * clickable wiki/links and compact typography. Used by chat and the vault preview.
@@ -65,72 +133,8 @@ export function Markdown({
       )}
     >
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        components={{
-          h1: ({ children }) => (
-            <h1 className="mt-5 mb-2 text-lg font-semibold tracking-tight first:mt-0">
-              {children}
-            </h1>
-          ),
-          h2: ({ children }) => (
-            <h2 className="mt-5 mb-2 text-base font-semibold tracking-tight first:mt-0">
-              {children}
-            </h2>
-          ),
-          h3: ({ children }) => (
-            <h3 className="mt-4 mb-1.5 text-sm font-semibold first:mt-0">
-              {children}
-            </h3>
-          ),
-          p: ({ children }) => <p className="my-2 first:mt-0 last:mb-0">{children}</p>,
-          a: ({ children, href }) => (
-            <a
-              href={href}
-              target="_blank"
-              rel="noreferrer"
-              className="text-primary underline-offset-2 hover:underline"
-            >
-              {children}
-            </a>
-          ),
-          ul: ({ children }) => (
-            <ul className="my-2 ml-5 list-disc space-y-1">{children}</ul>
-          ),
-          ol: ({ children }) => (
-            <ol className="my-2 ml-5 list-decimal space-y-1">{children}</ol>
-          ),
-          blockquote: ({ children }) => (
-            <blockquote className="border-primary/40 text-muted-foreground my-3 border-l-2 pl-3 italic">
-              {children}
-            </blockquote>
-          ),
-          hr: () => <hr className="my-4" />,
-          table: ({ children }) => (
-            <div className="my-3 overflow-x-auto rounded-lg border">
-              <table className="w-full text-xs">{children}</table>
-            </div>
-          ),
-          th: ({ children }) => (
-            <th className="bg-muted/50 border-b px-3 py-2 text-left font-medium">
-              {children}
-            </th>
-          ),
-          td: ({ children }) => (
-            <td className="border-b px-3 py-1.5 align-top">{children}</td>
-          ),
-          pre: (props) => <CodeBlock {...props} />,
-          code: ({ className: cls, children }) => {
-            const isBlock = /language-/.test(cls ?? "");
-            if (isBlock) {
-              return <code className={cls}>{children}</code>;
-            }
-            return (
-              <code className="bg-muted text-foreground rounded px-1.5 py-0.5 font-mono text-[0.85em]">
-                {children}
-              </code>
-            );
-          },
-        }}
+        remarkPlugins={PLUGINS}
+        components={COMPONENTS}
       >
         {content}
       </ReactMarkdown>

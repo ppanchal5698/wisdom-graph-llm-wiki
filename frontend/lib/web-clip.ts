@@ -88,7 +88,11 @@ function extractImageUrls(html: string, baseUrl: string): string[] {
 
 async function downloadImage(url: string, onProgress: WebClipProgress): Promise<string | undefined> {
   try {
-    const response = await fetch(url);
+    const parsed = new URL(url);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return undefined;
+    }
+    const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
     if (!response.ok) {
       return undefined;
     }
@@ -109,8 +113,16 @@ async function downloadImage(url: string, onProgress: WebClipProgress): Promise<
  * download referenced images into vault/attachments.
  */
 export async function clipWebPage(url: string, onProgress: WebClipProgress): Promise<WebClipResult> {
+  const parsed = new URL(url);
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error(`Unsupported URL scheme: ${parsed.protocol}`);
+  }
+
   onProgress(`Fetching ${url}`);
-  const response = await fetch(url, { headers: { "user-agent": "LLM-Wiki-WebClip/1.0" } });
+  const response = await fetch(url, {
+    headers: { "user-agent": "LLM-Wiki-WebClip/1.0" },
+    signal: AbortSignal.timeout(10000)
+  });
   if (!response.ok) {
     throw new Error(`Failed to fetch ${url}: ${response.status} ${response.statusText}`);
   }

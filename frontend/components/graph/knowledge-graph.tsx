@@ -102,6 +102,7 @@ export function KnowledgeGraph() {
   const nodesRef = useRef<SimNode[]>([]);
   const linksRef = useRef<GraphLink[]>([]);
   const nodeMapRef = useRef<Map<string, SimNode>>(new Map());
+  const adjRef = useRef<Map<string, Set<string>>>(new Map());
   const frameRef = useRef<number | null>(null);
   const alphaRef = useRef(0);
   const hoverRef = useRef<SimNode | null>(null);
@@ -202,6 +203,16 @@ export function KnowledgeGraph() {
       nodesRef.current = nodes;
       linksRef.current = graph.links;
       nodeMapRef.current = new Map(nodes.map((node) => [node.id, node]));
+
+      const adj = new Map<string, Set<string>>();
+      for (const link of graph.links) {
+        if (!adj.has(link.source)) adj.set(link.source, new Set());
+        if (!adj.has(link.target)) adj.set(link.target, new Set());
+        adj.get(link.source)!.add(link.target);
+        adj.get(link.target)!.add(link.source);
+      }
+      adjRef.current = adj;
+
       needsFitRef.current = true;
       setHoverNode(null);
       setSelectedNode(null);
@@ -260,14 +271,12 @@ export function KnowledgeGraph() {
     };
 
     const connectedTo = (node: SimNode | null) => {
-      const connected = new Set<string>();
-      if (!node) return connected;
-      connected.add(node.id);
-      for (const link of linksRef.current) {
-        if (link.source === node.id) connected.add(link.target);
-        if (link.target === node.id) connected.add(link.source);
-      }
-      return connected;
+      if (!node) return new Set<string>();
+      const neighbors = adjRef.current.get(node.id);
+      if (!neighbors) return new Set<string>([node.id]);
+      const result = new Set<string>(neighbors);
+      result.add(node.id);
+      return result;
     };
 
     const step = () => {

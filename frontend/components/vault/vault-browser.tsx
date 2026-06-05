@@ -13,6 +13,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { Markdown } from "@/components/common/markdown";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatBytes } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import {
@@ -142,14 +143,20 @@ export function VaultBrowser() {
       <div className="bg-sidebar/30 flex w-64 shrink-0 flex-col border-r">
         <div className="flex h-10 items-center justify-between border-b px-3">
           <span className="text-xs font-medium tracking-wide">Vault</span>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="size-6"
-            onClick={() => void loadTree()}
-          >
-            <RefreshCw className="size-3.5" />
-          </Button>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="size-6"
+                aria-label="Refresh vault tree"
+                onClick={() => void loadTree()}
+              >
+                <RefreshCw className="size-3.5" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">Refresh</TooltipContent>
+          </Tooltip>
         </div>
         <div className="flex-1 overflow-y-auto p-1.5">
           {tree.length === 0 ? (

@@ -11,6 +11,7 @@ import { toast } from "sonner";
 
 import { SessionList } from "@/components/sessions/session-list";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useConsole } from "@/hooks/use-console-store";
 import { formatCost, formatCount } from "@/lib/format";
 
@@ -50,17 +51,23 @@ export function LeftRail() {
       <div className="flex h-10 items-center gap-2 border-b px-3">
         <Compass className="text-muted-foreground size-3.5" />
         <span className="text-xs font-medium tracking-wide">Context</span>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="ml-auto size-6"
-          onClick={() => {
-            bridge.listSessions();
-            bridge.listModels();
-          }}
-        >
-          <RefreshCw className="size-3.5" />
-        </Button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="ml-auto size-6"
+              aria-label="Refresh sessions and models"
+              onClick={() => {
+                bridge.listSessions();
+                bridge.listModels();
+              }}
+            >
+              <RefreshCw className="size-3.5" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">Refresh</TooltipContent>
+        </Tooltip>
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-3">

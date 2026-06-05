@@ -157,6 +157,31 @@ void app.prepare().then(async () => {
       return;
     }
 
+    // Security: Prevent Cross-Site WebSocket Hijacking (CSWSH)
+    const origin = req.headers.origin;
+    if (origin && origin !== "null") {
+      try {
+        const originUrl = new URL(origin);
+        // Compare against X-Forwarded-Host if running behind a proxy, otherwise Host
+        const expectedHost = req.headers["x-forwarded-host"] || req.headers.host;
+
+        // Ensure origin matches the host (including port).
+        // Allow localhost in dev environments
+        const isLocalDev = dev && (originUrl.hostname === "localhost" || originUrl.hostname === "127.0.0.1" || originUrl.hostname === "::1");
+
+        if (originUrl.host !== expectedHost && !isLocalDev) {
+          console.warn(`[Security] Blocked WebSocket upgrade from unauthorized origin: ${origin} (expected ${expectedHost})`);
+          socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+          socket.end();
+          return;
+        }
+      } catch {
+        socket.write("HTTP/1.1 400 Bad Request\r\n\r\n");
+        socket.end();
+        return;
+      }
+    }
+
     wss.handleUpgrade(req, socket, head, (ws) => {
       wss.emit("connection", ws, req);
     });

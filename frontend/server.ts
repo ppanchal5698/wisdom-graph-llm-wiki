@@ -157,6 +157,26 @@ void app.prepare().then(async () => {
       return;
     }
 
+    const origin = req.headers.origin;
+    if (origin) {
+      try {
+        const originUrl = new URL(origin);
+        if (
+          originUrl.hostname !== "localhost" &&
+          originUrl.hostname !== "127.0.0.1" &&
+          originUrl.hostname !== hostname
+        ) {
+          socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+          socket.destroy();
+          return;
+        }
+      } catch {
+        socket.write("HTTP/1.1 400 Bad Request\r\n\r\n");
+        socket.destroy();
+        return;
+      }
+    }
+
     wss.handleUpgrade(req, socket, head, (ws) => {
       wss.emit("connection", ws, req);
     });

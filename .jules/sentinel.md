@@ -1,0 +1,4 @@
+## 2024-05-18 - Cross-Site WebSocket Hijacking (CSWSH) in local bridge
+**Vulnerability:** The local WebSocket bridge (`frontend/server.ts` at `/ws`) did not validate the `Origin` header. Since it runs locally on a predictable port (e.g., 3000), any malicious website a user visits could open a WebSocket to `ws://localhost:3000/ws` and hijack the LLM Wiki Claude Session or read the user's local vault.
+**Learning:** Local-first apps running HTTP/WebSocket servers are highly susceptible to CSWSH/CSRF because browsers do not block WebSocket connections to other origins, they rely on the server verifying the `Origin` header.
+**Prevention:** Always check `req.headers.origin` on WebSocket `upgrade` events, and verify that the `hostname` matches expected local domains (`localhost`, `127.0.0.1`, or configured app hostnames).

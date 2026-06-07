@@ -525,7 +525,11 @@ function uniqueFileName(directory: string, name: string): string {
 }
 
 function sanitizeFileName(name: string): string {
-  const base = name.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
+  // Extract just the basename to drop any directory components, then
+  // strip non-alphanumerics (except dot, underscore, dash),
+  // trailing/leading hyphens, and leading dots to prevent path traversal (e.g. "..")
+  const basename = path.basename(name.replace(/\\/g, "/"));
+  const base = basename.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "").replace(/^\.+/, "");
   return base || `attachment-${randomUUID().slice(0, 8)}`;
 }
 

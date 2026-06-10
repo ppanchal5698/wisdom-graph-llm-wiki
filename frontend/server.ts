@@ -157,6 +157,26 @@ void app.prepare().then(async () => {
       return;
     }
 
+    // Security enhancement: Prevent Cross-Site WebSocket Hijacking (CSWSH)
+    // by validating the Origin header against the Host header.
+    const origin = req.headers.origin;
+    const host = req.headers.host;
+
+    if (origin && host) {
+      try {
+        const originUrl = new URL(origin);
+        if (originUrl.host !== host) {
+          socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+          socket.destroy();
+          return;
+        }
+      } catch {
+        socket.write("HTTP/1.1 400 Bad Request\r\n\r\n");
+        socket.destroy();
+        return;
+      }
+    }
+
     wss.handleUpgrade(req, socket, head, (ws) => {
       wss.emit("connection", ws, req);
     });

@@ -1,0 +1,3 @@
+## 2024-05-24 - ReactMarkdown Custom Components Identity
+**Learning:** In React, passing an inline object to the `components` prop of `ReactMarkdown` causes all custom markdown elements to be unmounted and remounted on every render, because the object reference changes and React treats them as new component definitions.
+**Action:** Always extract custom components passed to `ReactMarkdown` outside of the render function to preserve their identity and prevent unnecessary DOM churn and performance issues. Explicitly type the components map using `React.ComponentPropsWithoutRef<typeof ReactMarkdown>["components"]` to avoid TypeScript `any` errors.

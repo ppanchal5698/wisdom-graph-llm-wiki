@@ -193,11 +193,22 @@ function CalendarDayButton({
     if (modifiers.focused) ref.current?.focus()
   }, [modifiers.focused])
 
+  const formattedDate = day.date.toLocaleDateString(locale?.code, {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+
+  const stateLabel = modifiers.selected ? "Selected" : modifiers.today ? "Today" : "";
+  const ariaLabel = stateLabel ? `${stateLabel}, ${formattedDate}` : formattedDate;
+
   return (
     <Button
       ref={ref}
       variant="ghost"
       size="icon"
+      aria-label={ariaLabel}
       data-day={day.date.toLocaleDateString(locale?.code)}
       data-selected-single={
         modifiers.selected &&

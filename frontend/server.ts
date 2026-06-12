@@ -150,7 +150,25 @@ void app.prepare().then(async () => {
   const wss = new WebSocketServer({ noServer: true });
 
   server.on("upgrade", (req, socket, head) => {
-    const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
+    const host = req.headers.host;
+    const origin = req.headers.origin;
+
+    if (origin && host) {
+      try {
+        const originUrl = new URL(origin);
+        if (originUrl.host !== host) {
+          socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+          socket.destroy();
+          return;
+        }
+      } catch {
+        socket.write("HTTP/1.1 400 Bad Request\r\n\r\n");
+        socket.destroy();
+        return;
+      }
+    }
+
+    const url = new URL(req.url ?? "/", `http://${host ?? "localhost"}`);
 
     if (url.pathname !== "/ws") {
       void handleUpgrade(req, socket, head);

@@ -1,0 +1,4 @@
+## 2025-02-17 - Cross-Site WebSocket Hijacking (CSWSH) in custom `ws` server
+**Vulnerability:** The custom WebSocket server (`frontend/server.ts`) using the `ws` package did not validate the `Origin` header against the `Host` header. This allows malicious websites to establish a WebSocket connection on behalf of the user, leading to Cross-Site WebSocket Hijacking (CSWSH) attacks since `ws` does not enforce origin validation by default.
+**Learning:** When using the `ws` library (unlike socket.io which has built-in CORS controls), the `upgrade` event handler must manually implement origin checks to prevent CSWSH.
+**Prevention:** Always validate the `req.headers.origin` against `req.headers.host` during the HTTP upgrade phase before passing the socket to `wss.handleUpgrade`. If they don't match, write a 403 response and destroy the socket.

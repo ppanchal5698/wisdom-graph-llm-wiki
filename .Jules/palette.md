@@ -1,0 +1,3 @@
+## 2024-05-18 - react-day-picker custom icon buttons lack ARIA labels
+**Learning:** When configuring `react-day-picker` to use existing icon-only button elements (`size="icon"`), default aria-labels may be lost or insufficient if overriding the internal Day rendering. Custom renderers (e.g. `CalendarDayButton`) must be implemented to manually inject `aria-label` attributes with full date strings for screen reader compatibility.
+**Action:** When working with customized `react-day-picker` elements, always verify that the returned HTML includes proper `aria-label`s, especially if adopting icon-only size variations for the calendar days.

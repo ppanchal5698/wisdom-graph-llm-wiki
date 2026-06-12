@@ -1,0 +1,3 @@
+## 2026-06-12 - Extracting components from render loop in ReactMarkdown
+**Learning:** Defining the `components` mapping inline within `<ReactMarkdown>` components creates a new object reference on every render, causing React to completely unmount and remount custom components. This can severely degrade performance in highly dynamic content areas like chat windows.
+**Action:** Always extract the `components` object out of the component function block. To prevent TypeScript `any` errors when mapping ReactMarkdown elements, strongly type the extracted object with `ComponentPropsWithoutRef<typeof ReactMarkdown>["components"]`.

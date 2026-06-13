@@ -1,0 +1,3 @@
+## 2024-05-18 - Extract ReactMarkdown Components to Prevent Re-renders
+**Learning:** Defining the `components` map inline inside `ReactMarkdown` causes React to recreate all the custom component functions on every render. This forces ReactMarkdown to unmount and remount every piece of markdown content, which destroys local state (like copy button status) and causes severe performance issues, especially when streaming tokens.
+**Action:** Always extract custom components for `ReactMarkdown` to a constant outside the render function. To avoid TypeScript errors, type it explicitly as `React.ComponentPropsWithoutRef<typeof ReactMarkdown>["components"]`.

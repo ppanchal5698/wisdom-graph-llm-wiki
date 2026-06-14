@@ -150,6 +150,26 @@ void app.prepare().then(async () => {
   const wss = new WebSocketServer({ noServer: true });
 
   server.on("upgrade", (req, socket, head) => {
+    // 🛡️ Sentinel: Validate Origin to prevent Cross-Site WebSocket Hijacking (CSWSH)
+    const origin = req.headers.origin;
+    const host = req.headers.host;
+
+    if (origin && host) {
+      try {
+        const originUrl = new URL(origin);
+        if (originUrl.host !== host) {
+          console.warn(`[Security] Blocked WebSocket connection from untrusted origin: ${origin}`);
+          socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+          socket.destroy();
+          return;
+        }
+      } catch {
+        socket.write("HTTP/1.1 400 Bad Request\r\n\r\n");
+        socket.destroy();
+        return;
+      }
+    }
+
     const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
 
     if (url.pathname !== "/ws") {

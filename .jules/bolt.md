@@ -1,0 +1,3 @@
+## 2024-06-14 - ReactMarkdown Custom Component Renders
+**Learning:** Defining custom component objects inline inside `ReactMarkdown` causes an entirely new object with new function references to be created on every render. This forces React to unmount and remount all generated Markdown DOM nodes instead of updating them, leading to performance thrashing in the markdown renderer, especially visible in chat and vault previews.
+**Action:** Extract the `components` map to a stable constant outside the component function and type it properly with `ComponentPropsWithoutRef<typeof ReactMarkdown>["components"]`.

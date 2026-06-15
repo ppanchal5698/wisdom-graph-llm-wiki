@@ -1,0 +1,4 @@
+## 2025-02-24 - Cross-Site WebSocket Hijacking (CSWSH) in WS bridge
+**Vulnerability:** The local WebSocket server (`ws://localhost:3000/ws`) lacked Origin validation. Malicious websites could silently connect via JavaScript (e.g. `new WebSocket('ws://localhost:3000/ws')`) while bypassing standard CORS restrictions, gaining unauthenticated control over the Claude Code bridge and local knowledge base vault.
+**Learning:** The popular `ws` library for Node.js does not enforce Origin validation out-of-the-box. Security relies entirely on the developer to manually compare the `Origin` header against the `Host` header during the HTTP upgrade phase (`server.on("upgrade")`).
+**Prevention:** Always manually validate `req.headers.origin` matches the expected `Host` in WebSocket upgrade handlers when running local services, to prevent unauthorized remote domains from interfacing with the local client tools.

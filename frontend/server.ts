@@ -150,11 +150,34 @@ void app.prepare().then(async () => {
   const wss = new WebSocketServer({ noServer: true });
 
   server.on("upgrade", (req, socket, head) => {
-    const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
+    const host = req.headers.host ?? "localhost";
+    const url = new URL(req.url ?? "/", `http://${host}`);
 
     if (url.pathname !== "/ws") {
       void handleUpgrade(req, socket, head);
       return;
+    }
+
+    // 🛡️ Sentinel: Fix Cross-Site WebSocket Hijacking (CSWSH)
+    // The ws package does not enforce origin validation by default.
+    // If we don't validate the Origin, an attacker could host a malicious site that
+    // connects to the victim's local server via WebSocket and bypasses CORS.
+    const origin = req.headers.origin;
+    if (origin) {
+      try {
+        const originUrl = new URL(origin);
+        // The Origin host must match the requested Host to ensure it's a same-origin request.
+        if (originUrl.host !== host) {
+          console.warn(`[Security] Blocked WebSocket connection from untrusted origin: ${origin}`);
+          socket.write("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+          socket.destroy();
+          return;
+        }
+      } catch (e) {
+        socket.write("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n");
+        socket.destroy();
+        return;
+      }
     }
 
     wss.handleUpgrade(req, socket, head, (ws) => {

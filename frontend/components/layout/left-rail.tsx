@@ -53,6 +53,7 @@ export function LeftRail() {
         <Button
           variant="ghost"
           size="icon"
+          aria-label="Refresh context"
           className="ml-auto size-6"
           onClick={() => {
             bridge.listSessions();

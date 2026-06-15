@@ -1,0 +1,3 @@
+## 2024-06-15 - ARIA Labels in Custom Renderers and Icon-only Buttons
+**Learning:** In this Next.js app, external libraries (like `react-day-picker`) or local implementations with `size="icon"` components do not inherently fallback to meaningful labels for screen readers. This makes calendar days or contextual actions like refreshing trees invisible to users navigating by keyboard/screen reader.
+**Action:** When working with components like `<Button size="icon">` (such as the Calendar Day button or utility buttons like refresh in layout/vault browser), ALWAYS manually inject a robust `aria-label` attribute describing the content state (e.g., specific date, "Refresh vault") to ensure UI remains accessible.

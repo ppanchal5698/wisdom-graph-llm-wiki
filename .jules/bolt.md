@@ -1,0 +1,3 @@
+## 2024-06-17 - ReactMarkdown components Re-rendering
+**Learning:** Defining the `components` map inline inside `ReactMarkdown` causes all child components (like `CodeBlock`) to completely unmount and remount on every render. In a chat interface with streaming text, this causes massive DOM thrashing and performance degradation because the `Markdown` component re-renders on every new chunk.
+**Action:** Always extract the `components` map outside the functional component and type it explicitly with `React.ComponentPropsWithoutRef<typeof ReactMarkdown>["components"]` to avoid TypeScript errors and prevent unnecessary remounts.

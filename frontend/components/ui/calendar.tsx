@@ -214,6 +214,14 @@ function CalendarDayButton({
         className
       )}
       {...props}
+      aria-label={
+        `${modifiers.selected ? "Selected, " : ""}${day.date.toLocaleDateString(locale?.code, {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        })}`
+      }
     />
   )
 }

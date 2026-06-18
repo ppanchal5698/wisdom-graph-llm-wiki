@@ -157,6 +157,24 @@ void app.prepare().then(async () => {
       return;
     }
 
+    // SECURITY: Prevent Cross-Site WebSocket Hijacking (CSWSH)
+    const origin = req.headers.origin;
+    const host = req.headers["x-forwarded-host"] ?? req.headers.host;
+    if (origin && host) {
+      try {
+        const originHost = new URL(origin).host;
+        if (originHost !== host) {
+          socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+          socket.destroy();
+          return;
+        }
+      } catch {
+        socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+        socket.destroy();
+        return;
+      }
+    }
+
     wss.handleUpgrade(req, socket, head, (ws) => {
       wss.emit("connection", ws, req);
     });

@@ -1,0 +1,3 @@
+## 2024-05-15 - Prevent Unnecessary Re-renders in ReactMarkdown
+**Learning:** Defining the `components` prop inline for `<ReactMarkdown>` causes React to completely unmount and remount all Markdown DOM elements on every render because the object reference changes. This introduces a severe performance penalty, particularly during streaming updates in a chat interface where renders happen continuously.
+**Action:** Always extract static component configuration objects (like `ReactMarkdown`'s `components` prop) outside of the functional component or wrap them in `useMemo` to maintain referential equality across renders. For `ReactMarkdown`, type the extracted object as `ComponentPropsWithoutRef<typeof ReactMarkdown>["components"]`.

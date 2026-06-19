@@ -1,0 +1,3 @@
+## 2025-05-15 - ReactMarkdown Components Extraction
+**Learning:** Extracting `components` and `remarkPlugins` props outside of `ReactMarkdown` components prevents the objects from being recreated on every render, thus avoiding unmounting and remounting of child components inside the Markdown tree. This is particularly important for large components like chat or documents.
+**Action:** Always check `ReactMarkdown` and similar wrapper components for inline object props like `components={...}` and extract them to module scope using appropriate typing (`React.ComponentPropsWithoutRef<typeof ReactMarkdown>["components"]`).

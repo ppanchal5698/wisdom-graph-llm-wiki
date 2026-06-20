@@ -157,6 +157,27 @@ void app.prepare().then(async () => {
       return;
     }
 
+    // Security: Prevent Cross-Site WebSocket Hijacking (CSWSH)
+    // The `ws` package does not enforce origin validation by default.
+    const origin = req.headers.origin;
+    if (origin) {
+      const host = req.headers["x-forwarded-host"] ?? req.headers.host;
+      try {
+        const originUrl = new URL(origin);
+        if (originUrl.host !== host) {
+          console.warn(`[Security] Rejected WebSocket upgrade from unauthorized origin: ${origin} (expected host: ${host})`);
+          socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+          socket.destroy();
+          return;
+        }
+      } catch (e) {
+        // Invalid origin URL format
+        socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+        socket.destroy();
+        return;
+      }
+    }
+
     wss.handleUpgrade(req, socket, head, (ws) => {
       wss.emit("connection", ws, req);
     });

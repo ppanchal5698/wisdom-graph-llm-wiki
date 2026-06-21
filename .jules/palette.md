@@ -1,0 +1,3 @@
+## 2024-06-21 - Manual ARIA label injection for icon-only components in external libraries
+**Learning:** When using external libraries like `react-day-picker` that generate icon-only buttons via components like `DayButton`, we must manually inject an `aria-label` attribute (e.g., in `CalendarDayButton`) formatted with relevant accessible text to ensure screen reader users can understand the button's purpose or state, as standard props may not be sufficient for icon-only usage.
+**Action:** When configuring third-party libraries that render icon-only buttons or interactive elements, always implement a custom renderer or wrapper to manually inject `aria-label` attributes based on their state/data.

@@ -1,0 +1,3 @@
+## 2024-06-22 - Missing ARIA Labels on Standard Components
+**Learning:** In this UI stack (Tailwind/Radix), standard interactive components like the `<Button size="icon">` used extensively throughout the app often omit `aria-label` attributes by default, relying instead on visual icons (like Lucide) to convey meaning.
+**Action:** Always check newly created or modified icon buttons to ensure they have an `aria-label` for screen reader accessibility, even if they seem self-explanatory visually. Pay special attention to custom components wrapping third-party libraries, such as `react-day-picker`, which may require manual injection of accessibility attributes on custom renders (e.g., `CalendarDayButton`).

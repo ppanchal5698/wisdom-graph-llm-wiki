@@ -1,0 +1,4 @@
+## 2024-10-24 - Cross-Site WebSocket Hijacking (CSWSH) in Custom WebSocket Server
+**Vulnerability:** The custom WebSocket server (`wss` in `frontend/server.ts`) did not validate the `Origin` header during the HTTP upgrade process.
+**Learning:** The `ws` library in Node.js does not enforce origin validation by default. This leaves the server open to CSWSH attacks where malicious sites can initiate WebSocket connections on behalf of the user. In addition, when implementing validation, it is important to fallback to `req.headers.host` or `x-forwarded-host` to support deployment behind reverse proxies.
+**Prevention:** Always validate the `req.headers.origin` explicitly inside the `server.on('upgrade', ...)` handler before invoking `wss.handleUpgrade(...)`. Reject unauthorized origins with a `403 Forbidden` response and destroy the socket.

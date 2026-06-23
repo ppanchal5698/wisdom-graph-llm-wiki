@@ -1,0 +1,4 @@
+## 2024-06-23 - Cross-Site WebSocket Hijacking (CSWSH) in Bridge Server
+**Vulnerability:** The local Node.js server (`frontend/server.ts`) implemented a WebSocket server using the `ws` package for the `/ws` bridge without enforcing `Origin` header validation during the HTTP `upgrade` event.
+**Learning:** The `ws` library does not validate the `Origin` header by default. Since this application relies on a local WebSocket bridge to communicate between the web frontend and backend services (like Claude Code), lack of origin validation allows malicious websites opened in the same browser to connect to `ws://localhost:3000/ws` and hijack the session.
+**Prevention:** Always extract and validate the `req.headers.origin` against expected hosts (`req.headers.host` or `req.headers["x-forwarded-host"]` to support reverse proxies) in the `server.on("upgrade")` handler before calling `wss.handleUpgrade`.

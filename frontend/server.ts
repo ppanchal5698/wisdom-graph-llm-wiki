@@ -157,6 +157,35 @@ void app.prepare().then(async () => {
       return;
     }
 
+    // Security: Validate WebSocket Origin (CSWSH Protection)
+    const origin = req.headers.origin;
+    if (origin) {
+      try {
+        const originUrl = new URL(origin);
+        let expectedHost = req.headers.host ?? "localhost";
+
+        // Handle x-forwarded-host if behind a proxy
+        const forwardedHost = req.headers["x-forwarded-host"];
+        if (typeof forwardedHost === "string") {
+          expectedHost = forwardedHost.split(",")[0].trim();
+        } else if (Array.isArray(forwardedHost) && forwardedHost.length > 0) {
+          expectedHost = forwardedHost[0].split(",")[0].trim();
+        }
+
+        if (originUrl.host !== expectedHost) {
+          console.warn(`[Security] Blocked WebSocket upgrade from unexpected origin: ${origin} (expected host: ${expectedHost})`);
+          socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+          socket.destroy();
+          return;
+        }
+      } catch (_err) {
+        console.warn(`[Security] Blocked WebSocket upgrade with malformed origin: ${origin}`);
+        socket.write("HTTP/1.1 400 Bad Request\r\n\r\n");
+        socket.destroy();
+        return;
+      }
+    }
+
     wss.handleUpgrade(req, socket, head, (ws) => {
       wss.emit("connection", ws, req);
     });

@@ -145,6 +145,7 @@ export function VaultBrowser() {
           <Button
             variant="ghost"
             size="icon"
+            aria-label="Refresh vault"
             className="size-6"
             onClick={() => void loadTree()}
           >

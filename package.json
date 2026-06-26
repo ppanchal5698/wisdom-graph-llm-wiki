@@ -1,5 +1,8 @@
 {
   "devDependencies": {
     "shadcn": "^4.9.0"
+  },
+  "dependencies": {
+    "ws": "^8.21.0"
   }
 }

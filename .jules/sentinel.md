@@ -1,0 +1,4 @@
+## 2024-05-18 - Cross-Site WebSocket Hijacking (CSWSH) Fix
+**Vulnerability:** The custom Node.js HTTP server acting as a WebSocket bridge in `frontend/server.ts` allowed connections from any origin because the WebSocket server (`ws`) does not enforce origin checks by default. This enables Cross-Site WebSocket Hijacking (CSWSH) attacks.
+**Learning:** For custom custom WebSocket implementations over HTTP, especially those running alongside standard Next.js deployments on localhost, we must manually parse and validate the incoming `Origin` HTTP header.
+**Prevention:** Always compare the `Origin` header (the scheme and host) against the expected local host (`req.headers.host` or `req.headers["x-forwarded-host"]`). When doing manual upgrade rejection via `socket.write()`, remember to end headers with standard CRLF sequences (`\r\n\r\n`) and securely reject malformed headers wrapped in a `try...catch`.

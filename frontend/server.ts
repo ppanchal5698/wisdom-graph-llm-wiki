@@ -157,6 +157,38 @@ void app.prepare().then(async () => {
       return;
     }
 
+    // Manual Origin validation to prevent CSWSH
+    const origin = req.headers.origin;
+    if (origin) {
+      let reqHost = req.headers.host;
+      const fwdHost = req.headers["x-forwarded-host"];
+      if (typeof fwdHost === "string") {
+        reqHost = fwdHost.split(",")[0].trim();
+      } else if (Array.isArray(fwdHost) && fwdHost.length > 0) {
+        reqHost = fwdHost[0].split(",")[0].trim();
+      }
+
+      if (!reqHost) {
+        socket.write("HTTP/1.1 400 Bad Request\r\n\r\n");
+        socket.destroy();
+        return;
+      }
+
+      try {
+        const originUrl = new URL(origin);
+        if (originUrl.host !== reqHost) {
+          socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+          socket.destroy();
+          return;
+        }
+      } catch (err) {
+        // Malformed origin
+        socket.write("HTTP/1.1 400 Bad Request\r\n\r\n");
+        socket.destroy();
+        return;
+      }
+    }
+
     wss.handleUpgrade(req, socket, head, (ws) => {
       wss.emit("connection", ws, req);
     });

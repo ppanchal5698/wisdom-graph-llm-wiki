@@ -1,0 +1,3 @@
+## 2024-06-27 - ReactMarkdown unmounts during streaming
+**Learning:** Defining the `components` map inline inside the render function of `ReactMarkdown` causes every custom component (headings, paragraphs, code blocks) to be completely unmounted and re-mounted on every single re-render of the parent. For LLM chat applications where markdown is re-rendered continually as new tokens stream in, this causes catastrophic performance issues and noticeable visual stuttering.
+**Action:** Always hoist the `components` map outside the React component body (or memoize it with `useMemo`) when using `react-markdown`, especially in high-frequency update paths like streaming LLM output. Type it properly using `React.ComponentPropsWithoutRef<typeof ReactMarkdown>["components"]`.

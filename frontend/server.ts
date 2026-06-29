@@ -157,6 +157,30 @@ void app.prepare().then(async () => {
       return;
     }
 
+    // Security: Validate Origin to prevent Cross-Site WebSocket Hijacking (CSWSH)
+    const origin = req.headers.origin;
+    if (origin) {
+      try {
+        const originUrl = new URL(origin);
+
+        let allowedHost = req.headers.host;
+        const xForwardedHost = req.headers["x-forwarded-host"];
+        if (typeof xForwardedHost === "string") {
+          allowedHost = xForwardedHost.split(",")[0].trim();
+        }
+
+        if (originUrl.host !== allowedHost) {
+          socket.write("HTTP/1.1 403 Forbidden\r\n\r\n");
+          socket.destroy();
+          return;
+        }
+      } catch {
+        socket.write("HTTP/1.1 400 Bad Request\r\n\r\n");
+        socket.destroy();
+        return;
+      }
+    }
+
     wss.handleUpgrade(req, socket, head, (ws) => {
       wss.emit("connection", ws, req);
     });

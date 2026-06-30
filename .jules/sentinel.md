@@ -1,0 +1,4 @@
+## 2026-06-30 - Prevent Cross-Site WebSocket Hijacking (CSWSH)
+**Vulnerability:** The custom WebSocket server (`wss` in `frontend/server.ts`) lacked origin validation on the `/ws` endpoint, making it susceptible to Cross-Site WebSocket Hijacking (CSWSH).
+**Learning:** The `ws` library does not enforce origin validation by default. An attacker could host a malicious site that connects to the local WebSocket server and acts on behalf of the user. Node.js custom upgrade rejections should use `socket.end(data)` with `\r\n\r\n` to prevent write buffer drops, and `new URL(origin)` can throw so it needs to be wrapped in a `try...catch` block.
+**Prevention:** Always validate the `Origin` header against `Host` or `X-Forwarded-Host` for custom WebSocket servers using `ws`, wrap URL parsing in `try/catch` to avoid crashes, and securely terminate invalid requests with `socket.end(data)` ending in `\r\n\r\n`.

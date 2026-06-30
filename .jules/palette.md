@@ -1,0 +1,3 @@
+## 2024-10-27 - Missing Aria Labels on Custom Component Button Overrides
+**Learning:** When using external components like `react-day-picker` that render elements relying on internal UI abstractions, replacing their default sub-components (like calendar days) with our own UI elements (e.g. `Button size="icon"`) can wipe out their native accessibility properties if we don't explicitly handle them.
+**Action:** Always check the props passed to custom renderers and ensure explicit ARIA attributes (like `aria-label`) are provided or manually reconstructed for screen reader accessibility, especially when the component renders dynamic states like dates or selections.

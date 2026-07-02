@@ -1,0 +1,3 @@
+## 2024-07-02 - External UI Component Custom Renderers Accessibility
+**Learning:** When configuring external libraries like `react-day-picker` to use custom components or icon-only elements (`size="icon"`), custom renderers (e.g. `CalendarDayButton`) do not automatically inherit all accessibility attributes such as `aria-label` from the library, which can result in missing context for screen readers.
+**Action:** Always verify custom component renderers supplied to third-party UI libraries and manually inject necessary ARIA attributes based on their state/data (like `aria-label={day.date.toLocaleDateString(...)` for calendar dates) to ensure screen reader compatibility.

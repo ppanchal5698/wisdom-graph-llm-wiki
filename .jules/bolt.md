@@ -1,0 +1,3 @@
+## 2025-02-12 - Prevent ReactMarkdown Unnecessary Re-renders
+**Learning:** ReactMarkdown will needlessly unmount and re-render all of its child node components if the `components` map or `remarkPlugins` array is provided inline during render. The objects are technically recreated on each function call, invalidating referential equality checks internally.
+**Action:** Always extract configuration objects (like `components` mapping nodes to custom React elements) outside the render function scope into module-level constants. Specifically for `ReactMarkdown`, explicitly typing the extracted component map with `React.ComponentPropsWithoutRef<typeof ReactMarkdown>["components"]` avoids TypeScript `any` errors.

@@ -58,6 +58,7 @@ export function LeftRail() {
             bridge.listSessions();
             bridge.listModels();
           }}
+          aria-label="Refresh context"
         >
           <RefreshCw className="size-3.5" />
         </Button>

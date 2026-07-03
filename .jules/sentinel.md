@@ -1,0 +1,4 @@
+## 2024-07-03 - Cross-Site WebSocket Hijacking (CSWSH) in Custom Next.js Server
+**Vulnerability:** The custom WebSocket server (`wss` in `frontend/server.ts`) did not validate the `Origin` header during connection upgrade, allowing any website to establish a WebSocket connection to the local server.
+**Learning:** The `ws` library does not enforce origin validation by default. Relying on default WebSocket behavior without manual checks creates a Cross-Site WebSocket Hijacking risk.
+**Prevention:** Always manually validate the `Origin` header against the expected `Host` or `x-forwarded-host` headers during the `upgrade` event before allowing the connection to complete. Also handle edge cases by wrapping origin parsing in a `try...catch` block to prevent malformed origin headers from crashing the server logic.

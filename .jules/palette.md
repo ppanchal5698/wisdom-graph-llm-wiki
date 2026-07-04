@@ -1,0 +1,3 @@
+## 2024-03-24 - Injecting ARIA labels in custom component renderers for external libraries
+**Learning:** When configuring external libraries like `react-day-picker` to use icon-only elements (`size="icon"`), custom renderers (e.g. `CalendarDayButton`) must be implemented to manually inject `aria-label` attributes based on their state/data for screen reader compatibility. The default external library might not pass an accessible label when the element is rendered as an icon.
+**Action:** Always verify if custom component renderers (like `components` prop in libraries) need to explicitly pass or compute `aria-label` when rendering `size="icon"` components, since they bypass standard text inner content.

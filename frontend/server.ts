@@ -150,6 +150,26 @@ void app.prepare().then(async () => {
   const wss = new WebSocketServer({ noServer: true });
 
   server.on("upgrade", (req, socket, head) => {
+    const origin = req.headers.origin;
+    if (origin) {
+      try {
+        const originUrl = new URL(origin);
+        let expectedHost = req.headers["x-forwarded-host"] || req.headers.host || "localhost";
+        if (Array.isArray(expectedHost)) {
+          expectedHost = expectedHost[0];
+        }
+        expectedHost = expectedHost.split(",")[0].trim();
+
+        if (originUrl.host !== expectedHost) {
+          socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+          return;
+        }
+      } catch (e) {
+        socket.end("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n");
+        return;
+      }
+    }
+
     const url = new URL(req.url ?? "/", `http://${req.headers.host ?? "localhost"}`);
 
     if (url.pathname !== "/ws") {

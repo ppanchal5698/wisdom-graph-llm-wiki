@@ -53,6 +53,7 @@ export function ActivityBar() {
               <button
                 type="button"
                 onClick={() => dispatch({ type: "set_view", view })}
+                aria-label={label}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "group relative flex size-10 items-center justify-center rounded-xl transition-all",

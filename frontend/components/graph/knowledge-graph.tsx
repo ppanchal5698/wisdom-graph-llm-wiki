@@ -285,6 +285,9 @@ export function KnowledgeGraph() {
       const map = nodeMapRef.current;
       const alpha = alphaRef.current;
 
+      // Calculate base repulsion force outside the O(n^2) nested loop for performance
+      const repulsionForceMultiplier = 1800 * alpha;
+
       for (let i = 0; i < nodes.length; i++) {
         const a = nodes[i];
         for (let j = i + 1; j < nodes.length; j++) {
@@ -298,7 +301,8 @@ export function KnowledgeGraph() {
             dist2 = dx * dx + dy * dy || 0.01;
           }
           const dist = Math.sqrt(dist2);
-          const force = (1800 * alpha) / Math.max(80, dist2);
+          // Optimization: Avoid Math.max in hot loop, use fast ternary operator
+          const force = repulsionForceMultiplier / (dist2 > 80 ? dist2 : 80);
           const fx = (dx / dist) * force;
           const fy = (dy / dist) * force;
           if (!a.pinned) {

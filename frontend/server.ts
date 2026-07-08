@@ -157,6 +157,29 @@ void app.prepare().then(async () => {
       return;
     }
 
+    const origin = req.headers.origin;
+    if (origin) {
+      try {
+        const originUrl = new URL(origin);
+        let forwardedHost = req.headers["x-forwarded-host"];
+        if (Array.isArray(forwardedHost)) forwardedHost = forwardedHost[0];
+        if (typeof forwardedHost === "string") forwardedHost = forwardedHost.split(",")[0].trim();
+
+        const expectedHost = forwardedHost || req.headers.host;
+
+        if (expectedHost && originUrl.host !== expectedHost) {
+          socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+          return;
+        }
+      } catch {
+        socket.end("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n");
+        return;
+      }
+    } else {
+      socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+      return;
+    }
+
     wss.handleUpgrade(req, socket, head, (ws) => {
       wss.emit("connection", ws, req);
     });

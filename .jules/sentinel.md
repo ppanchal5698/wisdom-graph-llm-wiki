@@ -1,0 +1,4 @@
+## 2024-05-24 - Fix Cross-Site WebSocket Hijacking (CSWSH)
+**Vulnerability:** The custom WebSocket server (`wss`) in `frontend/server.ts` did not validate the `Origin` header during the HTTP upgrade process, making it vulnerable to CSWSH attacks.
+**Learning:** The `ws` library does not enforce origin validation by default. Manually validating `Origin` against `x-forwarded-host` or `Host` requires normalizing the headers and wrapping the URL parsing in a `try...catch` to prevent unhandled exceptions. Also, `socket.end` is preferable to `socket.destroy` for graceful rejection.
+**Prevention:** Always validate the `Origin` header for custom WebSocket servers. Normalize proxy headers carefully, gracefully handle malformed origins, and use `socket.end` with correct CRLF to reject unauthorized upgrades.
